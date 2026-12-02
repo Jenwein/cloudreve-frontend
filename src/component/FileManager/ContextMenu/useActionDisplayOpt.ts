@@ -117,7 +117,9 @@ export const getActionOpt = (
     }
 
     const parentCap = new Boolset(parent.capability);
-    display.showCreateFolder = parentCap.enabled(NavigatorCapability.create_file) && parent.owned;
+    // In a writable share link the capability alone grants creating and uploading.
+    const parentInShare = new CrUri(parent.path).fs() == Filesystem.share;
+    display.showCreateFolder = parentCap.enabled(NavigatorCapability.create_file) && (parent.owned || parentInShare);
     display.showCreateFile = display.showCreateFolder && fmIndex == FileManagerIndex.main;
     display.showUpload = display.showCreateFile;
     if (display.showCreateFile) {
@@ -197,17 +199,21 @@ export const getActionOpt = (
     }
   });
 
+  // Full access through a writable share link: rename and delete only.
+  const shareWritable =
+    parentUrl.fs() == Filesystem.share && !!display.andCapability?.enabled(NavigatorCapability.rename_file);
+
   const firstFileSuffix = fileExtension(targets[0]?.name ?? "");
   display.showPin = !display.hasTrashFile && targets.length == 1 && display.hasFolder;
   display.showDelete =
-    display.hasUpdatable &&
+    (display.hasUpdatable || shareWritable) &&
     display.orCapability &&
     (display.orCapability.enabled(NavigatorCapability.soft_delete) ||
       display.orCapability.enabled(NavigatorCapability.delete_file));
   display.showRestore = display.andCapability?.enabled(NavigatorCapability.restore);
   display.showRename =
     targets.length == 1 &&
-    display.allUpdatable &&
+    (display.allUpdatable || shareWritable) &&
     display.orCapability &&
     display.orCapability.enabled(NavigatorCapability.rename_file);
   display.showCopy = display.hasUpdatable && !!display.orCapability;

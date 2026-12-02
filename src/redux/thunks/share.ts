@@ -17,6 +17,13 @@ import {
 import { AppThunk } from "../store.ts";
 import { longRunningTaskWithSnackbar } from "./file.ts";
 
+// Emails separated by line breaks, spaces, commas or semicolons.
+export const parseAllowedUsers = (value?: string): string[] =>
+  (value ?? "")
+    .split(/[\s,;，；]+/)
+    .map((v) => v.trim())
+    .filter((v) => v != "");
+
 export function createOrUpdateShareLink(
   index: number,
   file: FileResponse,
@@ -30,6 +37,8 @@ export function createOrUpdateShareLink(
       password: setting.password,
       share_view: setting.share_view,
       show_readme: setting.show_readme,
+      writable: setting.writable ? setting.writable_level : "",
+      allowed_users: setting.writable ? parseAllowedUsers(setting.allowed_users) : [],
       downloads: setting.downloads && setting.downloads_val.value > 0 ? setting.downloads_val.value : undefined,
       expire: setting.expires && setting.expires_val.value > 0 ? setting.expires_val.value : undefined,
     };

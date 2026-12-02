@@ -18,6 +18,7 @@ import { FileManagerIndex } from "../../FileManager.tsx";
 import ShareSettingContent, { downloadOptions, expireOptions, ShareSetting } from "./ShareSetting.tsx";
 
 const initialSetting: ShareSetting = {
+  writable_level: "upload",
   expires_val: expireOptions[2],
   downloads_val: downloadOptions[0],
 };
@@ -34,6 +35,9 @@ const shareToSetting = (share: ShareModel, t: TFunction): ShareSetting => {
     use_custom_password: true,
     share_view: share.share_view,
     show_readme: share.show_readme,
+    writable: !!share.writable,
+    writable_level: share.writable || "upload",
+    allowed_users: (share.allowed_users ?? []).join("\n"),
     downloads: share.remain_downloads != undefined && share.remain_downloads > 0,
 
     expires_val: expireOptions[2],

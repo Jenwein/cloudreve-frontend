@@ -90,7 +90,11 @@ export interface Share {
   source_uri?: string;
   password?: string;
   show_readme?: boolean;
+  writable?: ShareWritable;
+  allowed_users?: string[];
 }
+
+export type ShareWritable = "" | "upload" | "full";
 
 export enum PolicyType {
   local = "local",
@@ -308,6 +312,8 @@ export interface ShareCreateService {
   expire?: number;
   share_view?: boolean;
   show_readme?: boolean;
+  writable?: ShareWritable;
+  allowed_users?: string[];
 }
 
 export interface CreateFileService {
