@@ -147,7 +147,8 @@
     "toDarkMode": "黑暗",
     "toLightMode": "淺色",
     "myProfile": "個人主頁",
-    "dashboard": "管理面板"
+    "dashboard": "管理面板",
+    "addAccount": "新增帳號"
   },
   "fileManager": {
     "continueInDesktop": "授權成功，請在桌面客戶端中繼續操作。",

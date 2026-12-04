@@ -199,7 +199,7 @@ export const getActionOpt = (
     }
   });
 
-  // Full access through a writable share link: rename and delete only.
+  // Full access through a writable share link: rename, delete, and move or copy within the share.
   const shareWritable =
     parentUrl.fs() == Filesystem.share && !!display.andCapability?.enabled(NavigatorCapability.rename_file);
 
@@ -216,7 +216,7 @@ export const getActionOpt = (
     (display.allUpdatable || shareWritable) &&
     display.orCapability &&
     display.orCapability.enabled(NavigatorCapability.rename_file);
-  display.showCopy = display.hasUpdatable && !!display.orCapability;
+  display.showCopy = (display.hasUpdatable || shareWritable) && !!display.orCapability;
   display.showShare =
     targets.length == 1 &&
     !!currentUser &&
@@ -227,7 +227,7 @@ export const getActionOpt = (
     display.orCapability.enabled(NavigatorCapability.share) &&
     (!targets[0].metadata ||
       (!targets[0].metadata[Metadata.share_redirect] && !targets[0].metadata[Metadata.restore_uri]));
-  display.showMove = display.hasUpdatable && !!display.orCapability;
+  display.showMove = (display.hasUpdatable || shareWritable) && !!display.orCapability;
   display.showTags =
     display.hasUpdatable && display.orCapability && display.orCapability.enabled(NavigatorCapability.update_metadata);
   display.showChangeFolderColor =

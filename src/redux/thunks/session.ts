@@ -74,9 +74,26 @@ export function signout(): AppThunk<void> {
       "application:login.signingOut",
     );
 
+    // Fall back to another signed-in account if there is one.
+    const next = SessionManager.availableSessions().find((s) => s.user.id !== current.user.id);
+    if (next) {
+      SessionManager.signOutCurrent();
+      dispatch(switchSession(next.user.id));
+      return;
+    }
+
     router.navigate("/session");
     dispatch(closeMusicPlayer());
     SessionManager.signOutCurrent();
+  };
+}
+
+// Switch to another signed-in account. The page reloads so that no state of the previous account is kept.
+export function switchSession(uid: string): AppThunk<void> {
+  return async (_dispatch, _getState) => {
+    if (SessionManager.switchTo(uid)) {
+      window.location.assign("/home");
+    }
   };
 }
 

@@ -19,11 +19,12 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { GroupPermission } from "../../../api/user.ts";
 import { useAppDispatch } from "../../../redux/hooks.ts";
-import { signout } from "../../../redux/thunks/session.ts";
+import { signout, switchSession } from "../../../redux/thunks/session.ts";
 import SessionManager, { Session } from "../../../session";
 import { GroupBS } from "../../../session/utils.ts";
 import UserAvatar from "../../Common/User/UserAvatar.tsx";
 import { SquareMenuItem } from "../../FileManager/ContextMenu/ContextMenu.tsx";
+import Add from "../../Icons/Add.tsx";
 import HomeOutlined from "../../Icons/HomeOutlined.tsx";
 import Person from "../../Icons/Person.tsx";
 import SettingsOutlined from "../../Icons/SettingsOutlined.tsx";
@@ -74,6 +75,18 @@ const UserPopover = ({ open, onClose, ...rest }: PopoverProps) => {
     onClose && onClose({}, "backdropClick");
   }, [user?.id]);
 
+  const otherSessions = SessionManager.availableSessions().filter((s) => s.user.id !== user.id);
+
+  const switchTo = useCallback((uid: string) => {
+    onClose && onClose({}, "backdropClick");
+    dispatch(switchSession(uid));
+  }, []);
+
+  const addAccount = useCallback(() => {
+    navigate("/session");
+    onClose && onClose({}, "backdropClick");
+  }, []);
+
   return (
     <Popover
       open={open}
@@ -112,6 +125,27 @@ const UserPopover = ({ open, onClose, ...rest }: PopoverProps) => {
           {user.email}
         </StyledTypography>
       </Box>
+      <Divider />
+      <MenuList dense sx={{ mx: 0.5 }}>
+        {otherSessions.map((s) => (
+          <SquareMenuItem key={s.user.id} onClick={() => switchTo(s.user.id)}>
+            <ListItemIcon>
+              <UserAvatar sx={{ width: 20, height: 20 }} user={s.user} />
+            </ListItemIcon>
+            <ListItemText
+              primary={s.user.nickname}
+              secondary={s.user.email}
+              secondaryTypographyProps={{ noWrap: true, variant: "caption" }}
+            />
+          </SquareMenuItem>
+        ))}
+        <SquareMenuItem onClick={addAccount}>
+          <ListItemIcon>
+            <Add fontSize={"small"} />
+          </ListItemIcon>
+          <ListItemText>{t("navbar.addAccount")}</ListItemText>
+        </SquareMenuItem>
+      </MenuList>
       <Divider />
       <MenuList dense sx={{ mx: 0.5 }}>
         {isAdmin && (

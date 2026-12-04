@@ -5,6 +5,10 @@ import CrUri, { Filesystem } from "./uri.ts";
 export function canCopyMoveTo(files: FileResponse[], dst: string, isCopy: boolean): boolean {
   const dstUri = new CrUri(dst);
   const srcUri = new CrUri(files[0].path);
+  // Writers of a writable share may move or copy within that share; the server checks the write level.
+  if (srcUri.fs() == Filesystem.share && dstUri.fs() == Filesystem.share && srcUri.id() == dstUri.id()) {
+    return true;
+  }
   if (isCopy) {
     return srcUri.fs() == dstUri.fs() && srcUri.fs() == Filesystem.my;
   } else {

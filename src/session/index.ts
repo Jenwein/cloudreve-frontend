@@ -264,6 +264,24 @@ export class Manager {
     this.syncToStore();
   };
 
+  // Signed-in sessions whose refresh token is still valid, in sign-in order.
+  public availableSessions = (): Session[] => {
+    const now = dayjs();
+    return Object.values(this.state.sessions).filter(
+      (s) => !s.signedOut && !!s.token?.refresh_expires && dayjs(s.token.refresh_expires).isAfter(now),
+    );
+  };
+
+  // Make a stored session the current one. Returns false if it is not available.
+  public switchTo = (uid: string): boolean => {
+    if (!this.availableSessions().some((s) => s.user.id === uid)) {
+      return false;
+    }
+    this.state.current = uid;
+    this.syncToStore();
+    return true;
+  };
+
   public removeSession(uid: string) {
     delete this.state.sessions[uid];
     this.syncToStore();
