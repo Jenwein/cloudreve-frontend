@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react-swc";
-import { promises as fs } from "fs";
-import { resolve } from "path";
+import { createHash } from "crypto";
+import { promises as fs, readdirSync, readFileSync, statSync } from "fs";
+import { join, resolve } from "path";
 import { defineConfig } from "vite";
 // import mkcert from "vite-plugin-mkcert";
 import { VitePWA } from "vite-plugin-pwa";
@@ -8,6 +9,24 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 
 const backend = "http://localhost:5212";
 const backendProxyOption = { target: backend, headers: { host: new URL(backend).host } };
+
+// Hash of all locale files. Browsers cache translations in local storage keyed by this,
+// so new strings show up on the next visit instead of after the cache expires.
+const localeVersion = (() => {
+  const hash = createHash("sha256");
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir).sort()) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) {
+        walk(path);
+      } else {
+        hash.update(name).update(readFileSync(path));
+      }
+    }
+  };
+  walk(resolve(__dirname, "public/locales"));
+  return hash.digest("hex").slice(0, 12);
+})();
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -60,6 +79,7 @@ export default defineConfig({
   ],
   define: {
     __ASSETS_VERSION__: JSON.stringify(process.env.npm_package_version),
+    __LOCALE_VERSION__: JSON.stringify(localeVersion),
   },
   build: {
     outDir: "build", // keep same as v3 with minimal changes
